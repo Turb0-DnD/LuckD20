@@ -1,0 +1,5 @@
+{
+  "LUCK_D20.Roll": "Roll luck d20 (public)",
+  "LUCK_D20.Label": "Luck roll",
+  "LUCK_D20.Error": "Could not post the luck roll."
+}

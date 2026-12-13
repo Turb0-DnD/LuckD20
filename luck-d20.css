@@ -1,0 +1,266 @@
+#roll-privacy > .luck-d20-button {
+  padding: 0;
+}
+
+.luck-d20-clover {
+  display: grid;
+  grid-template: repeat(2, 1fr) / repeat(2, 1fr);
+  aspect-ratio: 1;
+  gap: 1px;
+  pointer-events: none;
+}
+
+#roll-privacy .luck-d20-clover {
+  inline-size: min(25px, 82%);
+  margin: auto;
+}
+
+.luck-d20-clover > span {
+  border-radius: 72% 48% 18% 48%;
+  background: var(--luck-gold);
+}
+
+.luck-d20-clover > span:nth-child(2) {
+  transform: rotate(90deg);
+}
+
+.luck-d20-clover > span:nth-child(3) {
+  transform: rotate(-90deg);
+}
+
+.luck-d20-clover > span:nth-child(4) {
+  transform: rotate(180deg);
+}
+
+.luck-d20-button .luck-d20-clover > :is(:nth-child(2), :nth-child(3)) {
+  background: var(--luck-emerald);
+}
+
+.luck-d20-banner {
+  display: grid;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #587651;
+  border-radius: 4px;
+  background: #173d2f;
+  color: var(--luck-gold);
+  font-size: var(--font-size-12, 12px);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.luck-d20-message .luck-d20-banner > :is(.flavor-text, .dice-formula) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+}
+
+.luck-d20-message .dice-roll .dice-total {
+  display: grid;
+  place-items: center;
+  min-height: 100px;
+  padding: 6px;
+  overflow: hidden;
+  border: 1px solid #587651;
+  background: radial-gradient(ellipse at center, #28634a, #10271e 76%);
+}
+
+.luck-d20-die {
+  --luck-d20-inner-shape: path("M 36 4 Q 38 3 40 4 L 71 22 Q 73 23 73 25 V 61 Q 73 64 70 66 L 40 82 Q 38 83 36 82 L 6 66 Q 3 64 3 61 V 25 Q 3 23 5 22 Z");
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 86px;
+  color: #f5dda0;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 2px #0c2116;
+  filter: drop-shadow(0 4px 5px #07170e);
+}
+
+.luck-d20-die::before,
+.luck-d20-die::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+}
+
+.luck-d20-die::before {
+  clip-path: path("M 35 1 Q 38 -1 41 1 L 73 19 Q 76 21 76 25 V 61 Q 76 66 72 68 L 41 85 Q 38 87 35 85 L 4 68 Q 0 66 0 61 V 25 Q 0 21 3 19 Z");
+  background: var(--luck-gold);
+}
+
+.luck-d20-die::after {
+  clip-path: var(--luck-d20-inner-shape);
+  background: linear-gradient(to bottom, var(--luck-emerald) 0 59px, #154b34 59px);
+}
+
+.luck-d20-die-face {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  padding-top: 34px;
+  text-align: center;
+}
+
+.luck-d20-die-face::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  clip-path: path("M 38 4 L 73 63 Q 68 61 63 61 H 13 Q 8 61 3 63 Z");
+  background: linear-gradient(to bottom, #0e3927 0 60px, var(--luck-gold) 60px);
+}
+
+.luck-d20-die > .luck-d20-clover {
+  position: absolute;
+  top: 65px;
+  inline-size: 11px;
+}
+
+.luck-d20-critical-effect {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.luck-d20-critical-win > .luck-d20-critical-effect {
+  inset: 0;
+  clip-path: path(evenodd, "M 38 0 L 76 21 V 65 L 38 86 L 0 65 V 21 Z M 38 2 L 74 22 V 64 L 38 84 L 2 64 V 22 Z");
+  background: var(--luck-gold);
+}
+
+.luck-d20-revealed.luck-d20-critical-fail::before,
+.luck-d20-revealed.luck-d20-critical-fail > .luck-d20-clover {
+  animation: luck-d20-dim 3s var(--luck-d20-dim-timing, ease-in-out) both;
+}
+
+.luck-d20-revealed.luck-d20-critical-fail > .luck-d20-die-face::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  clip-path: var(--luck-d20-inner-shape);
+  background: #000;
+  animation: luck-d20-blackout 3s var(--luck-d20-dim-timing, ease-in-out) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .luck-d20-message :is(.message-content, .dice-total):has(.luck-d20-revealed.luck-d20-critical-win) {
+    overflow: visible;
+  }
+
+  .luck-d20-revealed:not(.luck-d20-critical-fail, .luck-d20-critical-win) {
+    animation: luck-d20-tumble 420ms cubic-bezier(.18, .72, .28, 1) both;
+  }
+
+  .luck-d20-revealed.luck-d20-critical-win > .luck-d20-critical-effect {
+    animation: luck-d20-wave 800ms ease-out 3 both;
+  }
+
+  .luck-d20-revealed.luck-d20-critical-win > .luck-d20-clover {
+    animation: luck-d20-clover-pulse 800ms ease-out 3 both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luck-d20-critical-fail {
+    --luck-d20-dim-timing: steps(1, end);
+  }
+
+  .luck-d20-critical-win > .luck-d20-critical-effect {
+    opacity: .85;
+    transform: scale(1.11);
+  }
+}
+
+@keyframes luck-d20-dim {
+  0%, 100% { opacity: 1; }
+  30%, 77% { opacity: .42; }
+}
+
+@keyframes luck-d20-blackout {
+  0%, 100% { opacity: 0; }
+  30%, 77% { opacity: 1; }
+}
+
+@keyframes luck-d20-wave {
+  from { opacity: 1; transform: scale(1.01); }
+  to { opacity: 0; transform: scale(1.43); }
+}
+
+@keyframes luck-d20-clover-pulse {
+  0%, 31.25%, 75%, 100% { transform: scale(1); }
+  48% { transform: scale(1.24); }
+}
+
+.luck-d20-field-effect {
+  position: fixed;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.luck-d20-field-ring {
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border: 4px solid #e5bb62;
+  border-radius: 50%;
+  animation: luck-d20-field-wave 800ms ease-out 3 both;
+}
+
+.luck-d20-field-puddle {
+  width: 82px;
+  height: 58px;
+  margin: -29px 0 0 -41px;
+  clip-path: path("M 42 3 C 52 3 55 11 65 10 C 73 8 82 13 79 21 C 77 27 82 30 81 37 C 79 47 66 48 57 49 C 48 50 43 58 31 55 C 21 53 22 49 14 47 C 4 44 0 37 4 32 C 8 26 2 22 6 15 C 11 7 18 9 25 7 C 31 5 35 2 42 3 Z");
+  background: radial-gradient(ellipse at 47% 47%, #030805 28%, #091510 66%, #14261c);
+  animation: luck-d20-field-spread 5200ms ease-out both;
+}
+
+@keyframes luck-d20-field-wave {
+  from { opacity: .95; transform: scale(1); }
+  to { opacity: 0; transform: scale(3.2); }
+}
+
+@keyframes luck-d20-field-spread {
+  from { opacity: 0; transform: scale(.36); }
+  5% { opacity: .76; }
+  57.6923%, 84.6154% { opacity: .76; transform: scale(1.73); }
+  to { opacity: 0; transform: scale(1.73); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luck-d20-field-ring {
+    transform: scale(1.45);
+    animation-name: luck-d20-field-fade;
+  }
+
+  .luck-d20-field-puddle {
+    transform: scale(1.3);
+    animation-name: luck-d20-field-fade;
+  }
+}
+
+@keyframes luck-d20-field-fade {
+  from { opacity: .95; }
+  to { opacity: 0; }
+}
+
+@keyframes luck-d20-tumble {
+  from { transform: translateY(-9px) rotate(-110deg) scale(.55); opacity: .45; }
+  70% { transform: translateY(2px) rotate(9deg) scale(1.08); }
+  to { transform: none; opacity: 1; }
+}
