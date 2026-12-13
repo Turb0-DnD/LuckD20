@@ -2,7 +2,7 @@
   "id": "luck-d20",
   "title": "Luck d20",
   "description": "A four-leaf clover in the chat controls rolls a public, emerald-and-gold luck d20.",
-  "version": "1.6.10",
+  "version": "1.6.11",
   "compatibility": {
     "minimum": "13",
     "verified": "13.351",

@@ -1,0 +1,56 @@
+name: Publish Foundry module
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build module package
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          release_url = os.environ["GITHUB_SERVER_URL"] + "/" + os.environ["GITHUB_REPOSITORY"] + "/releases"
+          manifest = json.loads(Path("module.json").read_text(encoding="utf-8"))
+          if tag != f'v{manifest["version"]}':
+              raise SystemExit("The release tag must match the version in module.json.")
+
+          manifest["manifest"] = f"{release_url}/latest/download/module.json"
+          manifest["download"] = f"{release_url}/download/{tag}/luck-d20.zip"
+
+          output = Path("dist")
+          output.mkdir(exist_ok=True)
+          release_manifest = output / "module.json"
+          release_manifest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+          files = [Path("LICENSE"), *Path(".").glob("luck-d20*.mjs"), Path("luck-d20.css")]
+          for directory in ("assets", "lang"):
+              files.extend(path for path in Path(directory).rglob("*") if path.is_file())
+
+          with ZipFile(output / "luck-d20.zip", "w", ZIP_DEFLATED) as package:
+              package.write(release_manifest, "module.json")
+              for path in sorted(files):
+                  package.write(path, path.as_posix())
+          PY
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/module.json dist/luck-d20.zip \
+            --verify-tag --title "Luck d20 $GITHUB_REF_NAME" --generate-notes
