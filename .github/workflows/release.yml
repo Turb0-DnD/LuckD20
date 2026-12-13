@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to publish
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -11,9 +17,12 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ inputs.tag || github.ref }}
           persist-credentials: false
 
       - name: Build module package
@@ -24,7 +33,7 @@ jobs:
           from pathlib import Path
           from zipfile import ZIP_DEFLATED, ZipFile
 
-          tag = os.environ["GITHUB_REF_NAME"]
+          tag = os.environ["RELEASE_TAG"]
           release_url = os.environ["GITHUB_SERVER_URL"] + "/" + os.environ["GITHUB_REPOSITORY"] + "/releases"
           manifest = json.loads(Path("module.json").read_text(encoding="utf-8"))
           if tag != f'v{manifest["version"]}':
@@ -52,5 +61,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/module.json dist/luck-d20.zip \
-            --verify-tag --title "Luck d20 $GITHUB_REF_NAME" --generate-notes
+          gh release create "$RELEASE_TAG" dist/module.json dist/luck-d20.zip \
+            --verify-tag --title "Luck d20 $RELEASE_TAG" --generate-notes
