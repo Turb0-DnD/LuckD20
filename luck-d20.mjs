@@ -52,8 +52,9 @@ function addLuckButton(controls) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "ui-control icon luck-d20-button";
-  button.setAttribute("data-tooltip", "");
-  button.setAttribute("aria-label", game.i18n.localize("LUCK_D20.Roll"));
+  const tooltip = game.i18n.localize("LUCK_D20.Roll");
+  button.setAttribute("data-tooltip", tooltip);
+  button.setAttribute("aria-label", tooltip);
   button.addEventListener("click", rollLuck);
 
   button.append(createClover());
@@ -154,6 +155,7 @@ Hooks.on("renderChatMessageHTML", (message, element) => {
   element.style.setProperty("--luck-gold", GOLD);
   const formula = element.querySelector(".dice-roll .dice-formula");
   const label = element.querySelector(".message-header > .flavor-text");
+  if (label) label.textContent = game.i18n.localize("LUCK_D20.Label");
   if (formula && label) {
     const banner = document.createElement("div");
     banner.className = "luck-d20-banner";
